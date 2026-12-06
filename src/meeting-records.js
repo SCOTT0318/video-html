@@ -45,18 +45,21 @@ function createOption(value, title) {
 }
 
 export function mountMeetingRecords({ readRecord, fillRecord }) {
-  const save = document.querySelector("#store-record");
   const history = document.querySelector("#saved-meetings");
   const choice = document.querySelector("#record-choice");
   const restore = document.querySelector("#restore-record");
   const status = document.querySelector("#save-status");
+  const saveControls = [
+    { button: document.querySelector("#store-record"), output: status },
+    { button: document.querySelector("#store-agenda"), output: document.querySelector("#agenda-save-status") }
+  ];
   let busy = false;
   let listRequested = false;
   let records = [];
   let pendingSave;
 
   function updateControls() {
-    save.disabled = busy;
+    for (const { button } of saveControls) button.disabled = busy;
     choice.disabled = busy || !records.length;
     restore.disabled = busy || !choice.value;
   }
@@ -70,11 +73,11 @@ export function mountMeetingRecords({ readRecord, fillRecord }) {
     choice.value = records.some(record => record.id === selectedId) ? selectedId : "";
   }
 
-  async function run(loadingMessage, failureMessage, operation) {
+  async function run(loadingMessage, failureMessage, operation, output = status) {
     if (busy) return;
     busy = true;
     updateControls();
-    status.textContent = loadingMessage;
+    output.textContent = loadingMessage;
     try {
       await operation();
     } catch (error) {
@@ -82,10 +85,10 @@ export function mountMeetingRecords({ readRecord, fillRecord }) {
         records = [];
         renderList();
         history.open = false;
-        status.textContent = "자료실 접속 코드를 입력한 뒤 다시 시도하세요.";
+        output.textContent = "자료실 접속 코드를 입력한 뒤 다시 시도하세요.";
         promptMaterialsAccess();
       } else {
-        status.textContent = error instanceof MeetingRecordsError ? error.message : failureMessage;
+        output.textContent = error instanceof MeetingRecordsError ? error.message : failureMessage;
       }
     } finally {
       busy = false;
@@ -111,7 +114,7 @@ export function mountMeetingRecords({ readRecord, fillRecord }) {
     });
   }
 
-  save.addEventListener("click", () => {
+  function saveRecord(output) {
     void run("회의록을 저장하는 중입니다.", "회의록을 저장하지 못했습니다.", async () => {
       const data = readRecord();
       const serialized = JSON.stringify(data);
@@ -123,11 +126,15 @@ export function mountMeetingRecords({ readRecord, fillRecord }) {
       pendingSave = undefined;
       records = [record, ...records.filter(item => item.id !== record.id)];
       renderList(record.id);
-      status.textContent = JSON.stringify(readRecord()) === serialized
-        ? "회의록을 저장했습니다. " + timestamp(record.savedAt)
-        : "회의록을 저장했습니다. 이후 수정한 내용은 다시 저장하세요.";
-    });
-  });
+      output.textContent = JSON.stringify(readRecord()) === serialized
+        ? "회의록에 저장했습니다. " + timestamp(record.savedAt)
+        : "회의록에 저장했습니다. 이후 수정한 내용은 다시 저장하세요.";
+    }, output);
+  }
+
+  for (const { button, output } of saveControls) {
+    button.addEventListener("click", () => saveRecord(output));
+  }
 
   history.addEventListener("toggle", () => {
     if (history.open) void loadList();

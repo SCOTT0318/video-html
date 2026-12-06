@@ -117,8 +117,7 @@ textarea::placeholder { color: #616c80; }
 textarea { min-height: 76px; resize: vertical; }
 .topic { padding: 14px 17px 16px; border-top: 4px solid #839ce2; }
 .topic:nth-child(2) { border-top-color: #74ad9a; }
-.topic ul { margin: 6px 0 0; padding-left: 1.15em; color: var(--muted); }
-.topic li + li { margin-top: 4px; }
+.topic textarea { display: block; margin-top: 7px; }
 .workarea { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; }
 .panel { padding: 19px; }
 .checklist, #file-list { list-style: none; margin: 0; padding: 0; }
@@ -127,8 +126,8 @@ textarea { min-height: 76px; resize: vertical; }
 .checklist input { flex: none; width: 17px; height: 17px; margin: .21em 0 0; accent-color: #27458a; }
 #minutes .field + .field { margin-top: 10px; }
 .record-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
-#store-record { border-color: #71813b; background: var(--accent); }
-#store-record:hover { background: #dff08b; }
+#store-record, #store-agenda { border-color: #71813b; background: var(--accent); }
+#store-record:hover, #store-agenda:hover { background: #dff08b; }
 #saved-meetings { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; }
 #saved-meetings summary { cursor: pointer; font-weight: 700; }
 .record-picker { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; }
@@ -162,7 +161,7 @@ video { max-height: 360px; background: var(--navy); }
   .wrap { width: 100%; }
   .hero { padding: 0 0 12pt; }
   .hero h1 { font-size: 25pt; }
-  .record-actions, #saved-meetings, #save-status, .agenda-editor, #agenda-help, .schedule-tabs, .schedule-editor, #schedule-calendar, #files, audio, video, textarea { display: none; }
+  .topic textarea, .record-actions, #saved-meetings, #save-status, .agenda-editor, #agenda-help, .schedule-tabs, .schedule-editor, #schedule-calendar, #files, audio, video, textarea { display: none; }
   #schedule-agenda { display: block; }
   main { padding: 0; }
   main > section + section { margin-top: 12pt; }

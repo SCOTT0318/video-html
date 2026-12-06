@@ -39,7 +39,7 @@ function applyField(field, data) {
 const draft = readDraft();
 for (const field of draftFields) {
   applyField(field, draft);
-  if (field.closest("#minutes")) {
+  if (field.closest("#agenda, #minutes")) {
     const printValue = document.createElement("span");
     printValue.className = "print-value";
     field.after(printValue);
@@ -401,6 +401,8 @@ function meetingDocument() {
   return {
     schedule: scheduleDisplay.textContent,
     agenda: agendaEntries(getSchedule()),
+    videoAgenda: textField("video-agenda"),
+    audioAgenda: textField("audio-agenda"),
     memo: scheduleMemo.value.trim(),
     discussion: textField("discussion"),
     decisions: textField("decisions"),
@@ -428,6 +430,8 @@ document.querySelector("#save").addEventListener("click", () => {
     "## 진행 순서", "",
     ...meeting.agenda.map(entry => "- " + [entry.time, entry.text].filter(Boolean).join(" ")), "",
     ...(meeting.memo ? ["## 일정 메모", "", meeting.memo, ""] : []),
+    ...(meeting.videoAgenda ? ["## 영상 및 오디오 안건", "", meeting.videoAgenda, ""] : []),
+    ...(meeting.audioAgenda ? ["## 오디오 안건", "", meeting.audioAgenda, ""] : []),
     "## 회의 내용", "", meeting.discussion || "미기입", "",
     "## 결정 사항", "", meeting.decisions || "미기입", "",
     "## 후속 작업", "", meeting.actions || "미기입", "",

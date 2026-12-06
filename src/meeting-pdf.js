@@ -125,6 +125,8 @@ export async function createMeetingPdf(data, fontBytes) {
 
   addPage(true);
   drawSection("진행 순서", data.agenda.map(({ time, text }) => [time, text].filter(Boolean).join("  ")).join("\n"));
+  drawSection("영상 및 오디오 안건", data.videoAgenda ?? "");
+  drawSection("오디오 안건", data.audioAgenda ?? "");
   drawSection("일정 메모", data.memo);
   drawSection("논의 내용", data.discussion);
   drawSection("결정 사항", data.decisions);
