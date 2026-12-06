@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>영상.오디오 회의</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1>영상.오디오 회의</h1>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" id="schedule" aria-labelledby="schedule-title">
+      <div class="schedule-header">
+        <h2 id="schedule-title">회의 일정</h2>
+        <p class="schedule-date" id="meeting-schedule" aria-live="polite"></p>
+      </div>
+      <div class="schedule-tabs" role="tablist" aria-label="회의 일정 보기">
+        <button type="button" id="agenda-tab" role="tab" aria-controls="schedule-agenda" aria-selected="true">진행 순서</button>
+        <button type="button" id="calendar-tab" role="tab" aria-controls="schedule-calendar" aria-selected="false" tabindex="-1">캘린더</button>
+      </div>
+      <div class="schedule-editor" role="group" aria-label="회의 일시 편집">
+        <label class="field"><span>회의 날짜</span><input type="date" id="schedule-day" value="2026-12-09" min="0001-01-01" max="9999-12-31" data-draft></label>
+        <label class="field"><span>시작 시간</span><input type="time" id="schedule-start" value="19:30" data-draft></label>
+        <label class="field"><span>종료 시간</span><input type="time" id="schedule-end" value="20:00" aria-describedby="schedule-message" data-draft></label>
+      </div>
+      <p class="hint" id="schedule-message" role="status" hidden></p>
+
+      <div id="schedule-agenda" role="tabpanel" aria-labelledby="agenda-tab">
+        <ol class="schedule-items">
+          <li><span data-agenda-time></span><strong>영상 재생 파일과 장비 확인</strong></li>
+          <li><span data-agenda-time></span><strong>음성 녹음·BGM·효과음·편집 논의</strong></li>
+          <li><span data-agenda-time></span><strong>자료 제출·리허설 일정과 담당자 결정</strong></li>
+        </ol>
+      </div>
+
+      <div id="schedule-calendar" role="tabpanel" aria-labelledby="calendar-tab" hidden>
+        <div class="calendar-heading">
+          <div class="month-controls">
+            <button type="button" id="previous-month" aria-label="이전 달">‹</button>
+            <h3 id="calendar-month" aria-live="polite"></h3>
+            <button type="button" id="next-month" aria-label="다음 달">›</button>
+          </div>
+          <button type="button" id="save-calendar">이 달 PNG 내려받기</button>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <ul class="calendar-days" id="calendar-days" aria-labelledby="calendar-month"></ul>
+        <label class="field calendar-memo">
+          <span>일정 메모</span>
+          <textarea id="schedule-memo" rows="2" placeholder="예: 회의 전에 최종 영상 파일 준비" data-draft></textarea>
+        </label>
+        <p class="hint" id="calendar-status" role="status" hidden></p>
+      </div>
+    </section>
+
+    <section id="agenda">
+      <h2>결정할 안건</h2>
+      <div class="topics">
+        <article class="topic">
+          <h3>영상및 오디오</h3>
+          <ul>
+            <li>상영 파일과 슬라이드의 재생 순서</li>
+            <li>화면 비율, 연결 단자 및 재생 장비</li>
+            <li>최종 파일 제출 시각과 오프라인 백업</li>
+          </ul>
+        </article>
+        <article class="topic">
+          <h3>오디오</h3>
+          <ul>
+            <li>음성 녹음</li>
+            <li>BGM</li>
+            <li>효과음</li>
+            <li>편집</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="workarea" aria-label="현장 점검 및 기록">
+      <section class="panel" id="check">
+        <h2>리허설 점검</h2>
+        <ul class="checklist">
+          <li><label><input type="checkbox" id="mic" data-draft><span>마이크별 소리와 하울링 여부 확인</span></label></li>
+          <li><label><input type="checkbox" id="playback" data-draft><span>영상 화면과 소리를 현장 장비로 재생</span></label></li>
+          <li><label><input type="checkbox" id="sequence" data-draft><span>진행 순서대로 마이크와 영상 전환 연습</span></label></li>
+          <li><label><input type="checkbox" id="backup" data-draft><span>예비 마이크와 백업 영상으로 전환 테스트</span></label></li>
+        </ul>
+      </section>
+
+      <section class="panel" id="minutes">
+        <h2>회의록</h2>
+        <label class="field"><span>결정 사항</span><textarea id="decisions" placeholder="확정한 장비, 재생 순서와 리허설 시간" data-draft></textarea></label>
+        <label class="field"><span>후속 작업</span><textarea id="actions" placeholder="작업 내용 · 담당자 · 완료 기한" data-draft></textarea></label>
+        <label class="field"><span>추가 확인 사항</span><textarea id="pending" placeholder="확정에 필요한 자료와 확인할 내용" data-draft></textarea></label>
+        <div class="record-actions">
+          <button id="save" type="button">회의록 내려받기</button>
+          <p class="hint" id="save-status" role="status">내려받은 파일은 회의록 폴더에 보관하세요.</p>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel" id="files">
+      <div class="materials-heading">
+        <h2>자료 정리</h2>
+        <button type="button" id="reload-materials" hidden>새로고침</button>
+      </div>
+
+      <form id="materials-unlock" class="materials-form" hidden>
+        <label class="field"><span>자료실 접속 코드</span><input type="password" id="materials-code" required autocomplete="current-password"></label>
+        <button type="submit">자료실 열기</button>
+      </form>
+
+      <div id="materials-library" hidden>
+        <form id="upload-materials" class="materials-form">
+          <label class="field">
+            <span>올릴 파일</span>
+            <input type="file" id="pick-files" class="file-picker" multiple aria-describedby="file-help">
+          </label>
+          <button type="submit" id="upload-button" disabled>업로드</button>
+        </form>
+        <p class="hint" id="file-help">음향, 영상, 문서를 올릴 수 있습니다. 파일은 종류에 따라 분류됩니다.</p>
+        <progress id="upload-progress" max="100" value="0" aria-label="파일 업로드 진행률" hidden></progress>
+        <ul id="file-list" aria-label="자료 목록"></ul>
+        <button type="button" id="more-materials" hidden>자료 더 보기</button>
+      </div>
+      <p class="hint" id="materials-status" role="status">자료실을 불러오는 중입니다.</p>
+    </section>
+  </main>
+
+  <script type="module" src="/src/meeting.js"></script>
+</body>
+</html>

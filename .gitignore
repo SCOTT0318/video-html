@@ -1,0 +1,8 @@
+/node_modules/
+/dist/
+/.vercel/
+/.local-materials/
+.env*
+!.env.example
+.DS_Store
+/음향·영상 회의/
