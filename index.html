@@ -67,21 +67,29 @@
       <h2>결정할 안건</h2>
       <div class="topics">
         <article class="topic">
-          <h3 id="video-agenda-title">영상및 오디오</h3>
-          <textarea id="video-agenda" rows="4" aria-labelledby="video-agenda-title" placeholder="논의할 안건을 적으세요." data-draft>상영 파일과 슬라이드의 재생 순서
+          <div class="topic-header">
+            <h3 id="video-agenda-title">영상및 오디오</h3>
+            <button type="button" class="topic-edit" data-agenda-edit="video-agenda" aria-controls="video-agenda" aria-expanded="false" aria-label="영상 및 오디오 안건 수정">수정</button>
+          </div>
+          <p class="topic-preview" id="video-agenda-preview"></p>
+          <textarea id="video-agenda" hidden rows="4" aria-labelledby="video-agenda-title" placeholder="논의할 안건을 적으세요." data-draft>상영 파일과 슬라이드의 재생 순서
 화면 비율, 연결 단자 및 재생 장비
 최종 파일 제출 시각과 오프라인 백업</textarea>
         </article>
         <article class="topic">
-          <h3 id="audio-agenda-title">오디오</h3>
-          <textarea id="audio-agenda" rows="4" aria-labelledby="audio-agenda-title" placeholder="논의할 안건을 적으세요." data-draft>음성 녹음
+          <div class="topic-header">
+            <h3 id="audio-agenda-title">오디오</h3>
+            <button type="button" class="topic-edit" data-agenda-edit="audio-agenda" aria-controls="audio-agenda" aria-expanded="false" aria-label="오디오 안건 수정">수정</button>
+          </div>
+          <p class="topic-preview" id="audio-agenda-preview"></p>
+          <textarea id="audio-agenda" hidden rows="4" aria-labelledby="audio-agenda-title" placeholder="논의할 안건을 적으세요." data-draft>음성 녹음
 BGM
 효과음
 편집</textarea>
         </article>
       </div>
       <div class="record-actions">
-        <button id="store-agenda" type="button">안건 저장</button>
+        <button id="store-agenda" type="button" hidden>안건 저장</button>
         <p class="hint" id="agenda-save-status" role="status"></p>
       </div>
     </section>

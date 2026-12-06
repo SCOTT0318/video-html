@@ -44,7 +44,7 @@ function createOption(value, title) {
   return option;
 }
 
-export function mountMeetingRecords({ readRecord, fillRecord }) {
+export function mountMeetingRecords({ readRecord, fillRecord, onSaved = () => {} }) {
   const history = document.querySelector("#saved-meetings");
   const choice = document.querySelector("#record-choice");
   const restore = document.querySelector("#restore-record");
@@ -126,6 +126,7 @@ export function mountMeetingRecords({ readRecord, fillRecord }) {
       pendingSave = undefined;
       records = [record, ...records.filter(item => item.id !== record.id)];
       renderList(record.id);
+      onSaved(data);
       output.textContent = JSON.stringify(readRecord()) === serialized
         ? "회의록에 저장했습니다. " + timestamp(record.savedAt)
         : "회의록에 저장했습니다. 이후 수정한 내용은 다시 저장하세요.";

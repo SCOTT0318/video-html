@@ -1,3 +1,4 @@
+import { mountAgendaEditor } from "./agenda-editor.js";
 import { mountMeetingRecords } from "./meeting-records.js";
 
 const storageKey = "av-meeting-draft-v1:" + location.pathname;
@@ -39,7 +40,7 @@ function applyField(field, data) {
 const draft = readDraft();
 for (const field of draftFields) {
   applyField(field, draft);
-  if (field.closest("#agenda, #minutes")) {
+  if (field.closest("#minutes")) {
     const printValue = document.createElement("span");
     printValue.className = "print-value";
     field.after(printValue);
@@ -50,6 +51,7 @@ for (const field of draftFields) {
   field.addEventListener("input", saveDraft);
 }
 
+const agendaEditor = mountAgendaEditor();
 const dateInput = document.querySelector("#schedule-day");
 const startInput = document.querySelector("#schedule-start");
 const endInput = document.querySelector("#schedule-end");
@@ -414,13 +416,14 @@ function meetingDocument() {
 
 function restoreRecord(data) {
   for (const field of draftFields) applyField(field, data);
+  agendaEditor.showCurrent();
   const date = parseDate(dateInput.value) || parseDate(dateInput.defaultValue);
   visibleMonth = monthStart(date);
   refreshSchedule();
   saveDraft();
 }
 
-mountMeetingRecords({ readRecord: captureDraft, fillRecord: restoreRecord });
+mountMeetingRecords({ readRecord: captureDraft, fillRecord: restoreRecord, onSaved: agendaEditor.finishSaved });
 
 document.querySelector("#save").addEventListener("click", () => {
   const meeting = meetingDocument();
