@@ -1,4 +1,4 @@
-import "./materials.js";
+import { mountMeetingRecords } from "./meeting-records.js";
 
 const storageKey = "av-meeting-draft-v1:" + location.pathname;
 const draftFields = [...document.querySelectorAll("[data-draft]")];
@@ -13,32 +13,39 @@ function readDraft() {
   }
 }
 
-function saveDraft() {
-  const draft = Object.fromEntries(draftFields.map(field => [
+function captureDraft() {
+  return Object.fromEntries(draftFields.map(field => [
     field.id,
     field.type === "checkbox" ? field.checked : field.value
   ]));
+}
+
+function saveDraft() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(draft));
+    localStorage.setItem(storageKey, JSON.stringify(captureDraft()));
   } catch {
-    saveStatus.textContent = "작성한 내용은 회의록 내려받기로 보관하세요.";
+    saveStatus.textContent = "브라우저 임시 저장을 사용할 수 없습니다. 회의록 저장 버튼을 이용하세요.";
+  }
+}
+
+function applyField(field, data) {
+  if (field.type === "checkbox") {
+    field.checked = data[field.id] === true;
+  } else {
+    field.value = typeof data[field.id] === "string" ? data[field.id] : field.defaultValue;
   }
 }
 
 const draft = readDraft();
 for (const field of draftFields) {
-  if (field.type === "checkbox") {
-    field.checked = draft[field.id] === true;
-  } else {
-    field.value = typeof draft[field.id] === "string" ? draft[field.id] : field.defaultValue;
-    if (field.closest("#minutes")) {
-      const printValue = document.createElement("span");
-      printValue.className = "print-value";
-      field.after(printValue);
-      window.addEventListener("beforeprint", () => {
-        printValue.textContent = field.value.trim() || "미기입";
-      });
-    }
+  applyField(field, draft);
+  if (field.closest("#minutes")) {
+    const printValue = document.createElement("span");
+    printValue.className = "print-value";
+    field.after(printValue);
+    window.addEventListener("beforeprint", () => {
+      printValue.textContent = field.value.trim() || "미기입";
+    });
   }
   field.addEventListener("input", saveDraft);
 }
@@ -49,7 +56,8 @@ const endInput = document.querySelector("#schedule-end");
 const scheduleMemo = document.querySelector("#schedule-memo");
 const scheduleDisplay = document.querySelector("#meeting-schedule");
 const scheduleMessage = document.querySelector("#schedule-message");
-const slots = [...document.querySelectorAll("[data-agenda-time]")];
+const agendaInput = document.querySelector("#agenda-text");
+const agendaTimeline = document.querySelector("#agenda-timeline");
 const tabs = [...document.querySelectorAll(".schedule-tabs [role=tab]")];
 const calendarMonth = document.querySelector("#calendar-month");
 const calendarDays = document.querySelector("#calendar-days");
@@ -173,16 +181,36 @@ function refreshSchedule() {
   scheduleMessage.hidden = !sameTime;
   scheduleMessage.textContent = sameTime ? "종료 시간은 시작 시간과 다르게 입력하세요." : "";
   saveCalendar.disabled = calendarExporting || !schedule;
-  const duration = schedule ? schedule.end - schedule.start : 0;
-  slots.forEach((slot, index) => {
-    slot.hidden = duration < slots.length;
-    if (!slot.hidden) {
-      const from = schedule.start + Math.round(duration * index / slots.length);
-      const to = schedule.start + Math.round(duration * (index + 1) / slots.length);
-      slot.textContent = timeLabel(from) + "–" + timeLabel(to);
-    }
-  });
+  renderAgenda(schedule);
   renderCalendar();
+}
+
+function agendaEntries(schedule) {
+  const topics = agendaInput.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const duration = schedule ? schedule.end - schedule.start : 0;
+  return topics.map((text, index) => {
+    if (duration < topics.length) return { text, time: "" };
+    const from = schedule.start + Math.round(duration * index / topics.length);
+    const to = schedule.start + Math.round(duration * (index + 1) / topics.length);
+    return { text, time: timeLabel(from) + "–" + timeLabel(to) };
+  });
+}
+
+function renderAgenda(schedule) {
+  const items = document.createDocumentFragment();
+  for (const entry of agendaEntries(schedule)) {
+    const item = document.createElement("li");
+    if (entry.time) {
+      const time = document.createElement("span");
+      time.textContent = entry.time;
+      item.append(time);
+    }
+    const text = document.createElement("strong");
+    text.textContent = entry.text;
+    item.append(text);
+    items.append(item);
+  }
+  agendaTimeline.replaceChildren(items);
 }
 
 function changeCalendarMonth(offset) {
@@ -218,6 +246,7 @@ dateInput.addEventListener("input", () => {
 });
 startInput.addEventListener("input", refreshSchedule);
 endInput.addEventListener("input", refreshSchedule);
+agendaInput.addEventListener("input", () => renderAgenda(getSchedule()));
 previousMonth.addEventListener("click", () => changeCalendarMonth(-1));
 nextMonth.addEventListener("click", () => changeCalendarMonth(1));
 
@@ -364,21 +393,47 @@ saveCalendar.addEventListener("click", async () => {
 
 refreshSchedule();
 
-function fieldText(id) {
-  return document.getElementById(id).value.trim() || "미기입";
+function textField(id) {
+  return document.getElementById(id).value.trim();
 }
 
+function meetingDocument() {
+  return {
+    schedule: scheduleDisplay.textContent,
+    agenda: agendaEntries(getSchedule()),
+    memo: scheduleMemo.value.trim(),
+    discussion: textField("discussion"),
+    decisions: textField("decisions"),
+    actions: textField("actions"),
+    pending: textField("pending"),
+    checks: checkboxes.map(box => ({ label: box.nextElementSibling.textContent, checked: box.checked }))
+  };
+}
+
+function restoreRecord(data) {
+  for (const field of draftFields) applyField(field, data);
+  const date = parseDate(dateInput.value) || parseDate(dateInput.defaultValue);
+  visibleMonth = monthStart(date);
+  refreshSchedule();
+  saveDraft();
+}
+
+mountMeetingRecords({ readRecord: captureDraft, fillRecord: restoreRecord });
+
 document.querySelector("#save").addEventListener("click", () => {
-  const memo = scheduleMemo.value.trim();
+  const meeting = meetingDocument();
   const lines = [
     "# 영상.오디오 회의록", "",
-    "- " + scheduleDisplay.textContent, "",
-    ...(memo ? ["## 일정 메모", "", memo, ""] : []),
-    "## 결정 사항", "", fieldText("decisions"), "",
-    "## 후속 작업", "", fieldText("actions"), "",
-    "## 추가 확인 사항", "", fieldText("pending"), "",
+    "- " + meeting.schedule, "",
+    "## 진행 순서", "",
+    ...meeting.agenda.map(entry => "- " + [entry.time, entry.text].filter(Boolean).join(" ")), "",
+    ...(meeting.memo ? ["## 일정 메모", "", meeting.memo, ""] : []),
+    "## 회의 내용", "", meeting.discussion || "미기입", "",
+    "## 결정 사항", "", meeting.decisions || "미기입", "",
+    "## 후속 작업", "", meeting.actions || "미기입", "",
+    "## 추가 확인 사항", "", meeting.pending || "미기입", "",
     "## 리허설 점검", "",
-    ...checkboxes.map(box => "- [" + (box.checked ? "x" : " ") + "] " + box.nextElementSibling.textContent),
+    ...meeting.checks.map(item => "- [" + (item.checked ? "x" : " ") + "] " + item.label),
     ""
   ];
   const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" }));
@@ -390,4 +445,21 @@ document.querySelector("#save").addEventListener("click", () => {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   saveStatus.textContent = "회의록 파일 다운로드를 시작했습니다.";
+});
+
+const pdfButton = document.querySelector("#download-pdf");
+pdfButton.addEventListener("click", async () => {
+  const documentData = meetingDocument();
+  const fileDate = dateInput.value;
+  pdfButton.disabled = true;
+  saveStatus.textContent = "회의록 PDF를 만드는 중입니다.";
+  try {
+    const { downloadMeetingPdf } = await import("./meeting-pdf.js");
+    await downloadMeetingPdf(documentData, fileDate);
+    saveStatus.textContent = "회의록 PDF 다운로드를 시작했습니다.";
+  } catch {
+    saveStatus.textContent = "PDF를 만들지 못했습니다. 다시 시도해 주세요.";
+  } finally {
+    pdfButton.disabled = false;
+  }
 });

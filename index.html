@@ -32,11 +32,14 @@
       <p class="hint" id="schedule-message" role="status" hidden></p>
 
       <div id="schedule-agenda" role="tabpanel" aria-labelledby="agenda-tab">
-        <ol class="schedule-items">
-          <li><span data-agenda-time></span><strong>영상 재생 파일과 장비 확인</strong></li>
-          <li><span data-agenda-time></span><strong>음성 녹음·BGM·효과음·편집 논의</strong></li>
-          <li><span data-agenda-time></span><strong>자료 제출·리허설 일정과 담당자 결정</strong></li>
-        </ol>
+        <label class="field agenda-editor">
+          <span>진행 항목</span>
+          <textarea id="agenda-text" rows="4" aria-describedby="agenda-help" data-draft>영상 재생 파일과 장비 확인
+음성 녹음·BGM·효과음·편집 논의
+자료 제출·리허설 일정과 담당자 결정</textarea>
+        </label>
+        <p class="hint" id="agenda-help">한 줄에 한 항목씩 적으면 회의 시간에 맞춰 진행 순서가 표시됩니다.</p>
+        <ol class="schedule-items" id="agenda-timeline" aria-label="시간대별 진행 순서"></ol>
       </div>
 
       <div id="schedule-calendar" role="tabpanel" aria-labelledby="calendar-tab" hidden>
@@ -96,13 +99,26 @@
 
       <section class="panel" id="minutes">
         <h2>회의록</h2>
+        <label class="field"><span>회의 내용</span><textarea id="discussion" rows="4" placeholder="공유한 내용과 나온 의견" data-draft></textarea></label>
         <label class="field"><span>결정 사항</span><textarea id="decisions" placeholder="확정한 장비, 재생 순서와 리허설 시간" data-draft></textarea></label>
         <label class="field"><span>후속 작업</span><textarea id="actions" placeholder="작업 내용 · 담당자 · 완료 기한" data-draft></textarea></label>
         <label class="field"><span>추가 확인 사항</span><textarea id="pending" placeholder="확정에 필요한 자료와 확인할 내용" data-draft></textarea></label>
         <div class="record-actions">
-          <button id="save" type="button">회의록 내려받기</button>
-          <p class="hint" id="save-status" role="status">내려받은 파일은 회의록 폴더에 보관하세요.</p>
+          <button id="store-record" type="button">회의록 저장</button>
+          <button id="download-pdf" type="button">PDF 내려받기</button>
+          <button id="save" type="button">Markdown 내려받기</button>
         </div>
+        <details id="saved-meetings">
+          <summary>저장한 회의록</summary>
+          <div class="record-picker">
+            <label class="field">
+              <span>저장본 선택</span>
+              <select id="record-choice" disabled><option value="">회의록 선택</option></select>
+            </label>
+            <button id="restore-record" type="button" disabled>불러오기</button>
+          </div>
+        </details>
+        <p class="hint" id="save-status" role="status"></p>
       </section>
     </section>
 

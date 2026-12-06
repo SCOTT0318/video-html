@@ -1,22 +1,10 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { getDownloadUrl, issueSignedToken, list, presignUrl } from '@vercel/blob';
 import { handleUpload } from '@vercel/blob/client';
 import { MATERIAL_PREFIX, materialContentType, parseMaterialPath } from '../lib/materials.js';
+import { json, matchesCode } from '../lib/server-http.js';
 
-const responseHeaders = { 'Cache-Control': 'private, no-store' };
 const uploadTokenRequest = 'blob.generate-client-token';
 const uploadCallback = 'blob.upload-completed';
-
-function json(body, status = 200, headers = {}) {
-  return Response.json(body, { status, headers: { ...responseHeaders, ...headers } });
-}
-
-function matchesCode(request, accessCode) {
-  const received = request.headers.get('authorization');
-  if (!received?.startsWith('Bearer ')) return false;
-  const hash = (value) => createHash('sha256').update(value).digest();
-  return timingSafeEqual(hash(received.slice('Bearer '.length)), hash(accessCode));
-}
 
 async function listMaterials(request, token) {
   const cursor = new URL(request.url).searchParams.get('cursor') || undefined;

@@ -27,7 +27,7 @@ let cursor;
 let pending = [];
 const materials = new Map();
 
-function authHeaders() {
+export function authHeaders() {
   return accessCode ? { Authorization: "Bearer " + accessCode } : {};
 }
 
@@ -62,6 +62,11 @@ function lockLibrary(message) {
   reloadButton.hidden = true;
   unlockForm.hidden = false;
   status.textContent = message;
+}
+
+export function promptMaterialsAccess() {
+  lockLibrary("자료실 접속 코드를 입력하세요.");
+  codeInput.focus();
 }
 
 function handleFailure(error, fallback) {

@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
 import { localMaterials } from "./dev/materials.js";
+import { localMeetingRecords } from "./dev/meeting-records.js";
 
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));
 
@@ -12,9 +13,10 @@ export default defineConfig({
     }
   },
   plugins: [{
-    name: "local-materials",
+    name: "local-meeting-storage",
     configureServer(server) {
       server.middlewares.use(localMaterials(projectRoot));
+      server.middlewares.use(localMeetingRecords(projectRoot));
     }
   }]
 });
