@@ -29,7 +29,7 @@ async function requestRecord({ id, data } = {}) {
   const json = response.headers.get("content-type")?.includes("application/json") ? await response.json() : null;
   if (response.ok && json) return json;
 
-  throw new MeetingRecordsError(json?.error || "회의록 저장소에 연결할 수 없습니다.", response.status);
+  throw new MeetingRecordsError(json?.error || "안건 저장소에 연결할 수 없습니다.", response.status);
 }
 
 function timestamp(value) {
@@ -49,23 +49,21 @@ export function mountMeetingRecords({ readRecord, fillRecord, onSaved = () => {}
   const choice = document.querySelector("#record-choice");
   const restore = document.querySelector("#restore-record");
   const status = document.querySelector("#save-status");
-  const saveControls = [
-    { button: document.querySelector("#store-record"), output: status },
-    { button: document.querySelector("#store-agenda"), output: document.querySelector("#agenda-save-status") }
-  ];
+  const save = document.querySelector("#store-agenda");
+  const saveStatus = document.querySelector("#agenda-save-status");
   let busy = false;
   let listRequested = false;
   let records = [];
   let pendingSave;
 
   function updateControls() {
-    for (const { button } of saveControls) button.disabled = busy;
+    save.disabled = busy;
     choice.disabled = busy || !records.length;
     restore.disabled = busy || !choice.value;
   }
 
   function renderList(selectedId = choice.value) {
-    const emptyTitle = records.length ? "불러올 회의록을 선택하세요." : "저장한 회의록이 없습니다.";
+    const emptyTitle = records.length ? "불러올 안건을 선택하세요." : "저장한 안건이 없습니다.";
     choice.replaceChildren(
       createOption("", emptyTitle),
       ...records.map(record => createOption(record.id, timestamp(record.savedAt)))
@@ -105,17 +103,17 @@ export function mountMeetingRecords({ readRecord, fillRecord, onSaved = () => {}
       listRequested = true;
       return;
     }
-    await run("저장한 회의록을 불러오는 중입니다.", "저장한 회의록을 확인하지 못했습니다.", async () => {
+    await run("저장한 안건을 불러오는 중입니다.", "저장한 안건을 확인하지 못했습니다.", async () => {
       const result = await requestRecord();
-      if (!Array.isArray(result.records)) throw new MeetingRecordsError("저장한 회의록 목록을 읽을 수 없습니다.");
+      if (!Array.isArray(result.records)) throw new MeetingRecordsError("저장한 안건 목록을 읽을 수 없습니다.");
       records = result.records;
       renderList();
       status.textContent = "";
     });
   }
 
-  function saveRecord(output) {
-    void run("회의록을 저장하는 중입니다.", "회의록을 저장하지 못했습니다.", async () => {
+  function saveRecord() {
+    void run("안건을 저장하는 중입니다.", "안건을 저장하지 못했습니다.", async () => {
       const data = readRecord();
       const serialized = JSON.stringify(data);
       if (pendingSave?.serialized !== serialized) {
@@ -127,15 +125,13 @@ export function mountMeetingRecords({ readRecord, fillRecord, onSaved = () => {}
       records = [record, ...records.filter(item => item.id !== record.id)];
       renderList(record.id);
       onSaved(data);
-      output.textContent = JSON.stringify(readRecord()) === serialized
-        ? "회의록에 저장했습니다. " + timestamp(record.savedAt)
-        : "회의록에 저장했습니다. 이후 수정한 내용은 다시 저장하세요.";
-    }, output);
+      saveStatus.textContent = JSON.stringify(readRecord()) === serialized
+        ? "안건을 저장했습니다. " + timestamp(record.savedAt)
+        : "안건을 저장했습니다. 이후 수정한 내용은 다시 저장하세요.";
+    }, saveStatus);
   }
 
-  for (const { button, output } of saveControls) {
-    button.addEventListener("click", () => saveRecord(output));
-  }
+  save.addEventListener("click", saveRecord);
 
   history.addEventListener("toggle", () => {
     if (history.open) void loadList();
@@ -143,18 +139,21 @@ export function mountMeetingRecords({ readRecord, fillRecord, onSaved = () => {}
 
   choice.addEventListener("change", updateControls);
   restore.addEventListener("click", () => {
-    void run("선택한 회의록을 불러오는 중입니다.", "회의록을 불러오지 못했습니다.", async () => {
+    void run("선택한 안건을 불러오는 중입니다.", "안건을 불러오지 못했습니다.", async () => {
       const current = JSON.stringify(readRecord());
       const record = await requestRecord({ id: choice.value });
       if (!record.data || typeof record.data !== "object" || Array.isArray(record.data)) {
-        throw new MeetingRecordsError("저장한 회의록 내용을 읽을 수 없습니다.");
+        throw new MeetingRecordsError("저장한 안건 내용을 읽을 수 없습니다.");
       }
       if (JSON.stringify(readRecord()) !== current) {
         status.textContent = "작성 중인 내용이 바뀌었습니다. 불러오기를 다시 눌러 주세요.";
         return;
       }
-      fillRecord(record.data);
-      status.textContent = "저장한 회의록을 불러왔습니다. " + timestamp(record.savedAt);
+      if (fillRecord(record.data) === false) {
+        status.textContent = "이 저장본에는 안건이 없습니다.";
+        return;
+      }
+      status.textContent = "저장한 안건을 불러왔습니다. " + timestamp(record.savedAt);
     });
   });
 
